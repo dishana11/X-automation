@@ -1,0 +1,38 @@
+name: Twitter Automation
+
+on:
+  workflow_dispatch:  # Allow manual triggering
+  schedule:
+    # This will be dynamically set based on user configuration
+    - cron: '*/15 * * * *'  # Default: every 15 minutes
+
+jobs:
+  twitter-automation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          
+      - name: Install dependencies
+        run: |
+          pip install tweepy nltk openai google-generativeai
+          python -m nltk.downloader vader_lexicon
+          
+      - name: Run Twitter automation
+        env:
+          TWITTER_CONSUMER_KEY: ${{ secrets.TWITTER_CONSUMER_KEY }}
+          TWITTER_CONSUMER_SECRET: ${{ secrets.TWITTER_CONSUMER_SECRET }}
+          TWITTER_ACCESS_TOKEN: ${{ secrets.TWITTER_ACCESS_TOKEN }}
+          TWITTER_ACCESS_TOKEN_SECRET: ${{ secrets.TWITTER_ACCESS_TOKEN_SECRET }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PROMPT_TEMPLATE: ${{ secrets.PROMPT_TEMPLATE }}
+          POSTS_PER_BATCH: ${{ secrets.POSTS_PER_BATCH }}
+          ENABLE_IMAGES: ${{ secrets.ENABLE_IMAGES }}
+        run: |
+          python automation_runner.py
