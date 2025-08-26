@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twitter Automation Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1da1f2;
+            --primary-dark: #0f81c1;
+            --secondary: #14171a;
+            --light: #f5f8fa;
+            --dark: #657786;
+            --success: #17bf63;
+            --warning: #ffad1f;
+            --danger: #e0245e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 3rem 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-icon {
+            background: rgba(255, 255, 255, 0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+        }
+        
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--secondary);
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(29, 161, 242, 0.3);
+        }
+        
+        textarea {
+            min-height: 150px;
+            font-family: monospace;
+        }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        button i {
+            margin-right: 0.5rem;
+        }
+        
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .preview {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 1.5rem;
+        }
+        
+        .tab {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            font-weight: 600;
+        }
+        
+        .status.success {
+            background: rgba(23, 191, 99, 0.2);
+            color: white;
+            border-left: 4px solid var(--success);
+        }
+        
+        .status.error {
+            background: rgba(224, 36, 94, 0.2);
+            color: white;
+            border-left: 4px solid var(--danger);
+        }
+        
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+        
+        .feature {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .feature:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .feature-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Animation for background elements */
+        .bg-bubbles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .bg-bubbles li {
+            position: absolute;
+            list-style: none;
+            display: block;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.15);
+            bottom: -160px;
+            animation: square 25s infinite;
+            transition-timing-function: linear;
+            border-radius: 50%;
+        }
+        
+        .bg-bubbles li:nth-child(1) {
+            left: 10%;
+            animation-delay: 0s;
+        }
+        
+        .bg-bubbles li:nth-child(2) {
+            left: 20%;
+            width: 80px;
+            height: 80px;
+            animation-delay: 2s;
+            animation-duration: 17s;
+        }
+        
+        .bg-bubbles li:nth-child(3) {
+            left: 25%;
+            animation-delay: 4s;
+        }
+        
+        .bg-bubbles li:nth-child(4) {
+            left: 40%;
+            width: 60px;
+            height: 60px;
+            animation-duration: 22s;
+        }
+        
+        .bg-bubbles li:nth-child(5) {
+            left: 70%;
+        }
+        
+        .bg-bubbles li:nth-child(6) {
+            left: 80%;
+            width: 120px;
+            height: 120px;
+            animation-delay: 3s;
+        }
+        
+        .bg-bubbles li:nth-child(7) {
+            left: 32%;
+            width: 160px;
+            height: 160px;
+            animation-delay: 7s;
+        }
+        
+        .bg-bubbles li:nth-child(8) {
+            left: 55%;
+            width: 20px;
+            height: 20px;
+            animation-delay: 15s;
+            animation-duration: 40s;
+        }
+        
+        .bg-bubbles li:nth-child(9) {
+            left: 25%;
+            width: 10px;
+            height: 10px;
+            animation-delay: 2s;
+            animation-duration: 40s;
+        }
+        
+        .bg-bubbles li:nth-child(10) {
+            left: 90%;
+            width: 100px;
+            height: 100px;
+            animation-delay: 11s;
+        }
+        
+        @keyframes square {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+                border-radius: 50%;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+                border-radius: 10%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background elements -->
+    <ul class="bg-bubbles">
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+    </ul>
+    
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>Twitter Automation Platform</h1>
+                <p class="subtitle">Create engaging content and grow your audience automatically</p>
+                <button class="btn-secondary">
+                    <i class="fas fa-star"></i> Get Started
+                </button>
+            </div>
+        </header>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3 class="feature-title">AI-Powered Content</h3>
+                <p>Generate engaging tweets using advanced AI models</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <h3 class="feature-title">Smart Automation</h3>
+                <p>Schedule posts for optimal engagement times</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="feature-title">Performance Analytics</h3>
+                <p>Track engagement and optimize your strategy</p>
+            </div>
+        </div>
+        
+        <div id="loginSection" class="card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-sign-in-alt"></i>
+                </div>
+                <h2 class="card-title">Get Started</h2>
+            </div>
+            <p>Connect your GitHub account to configure your Twitter automation:</p>
+            <div class="form-group">
+                <button id="githubLogin">
+                    <i class="fab fa-github"></i> Login with GitHub
+                </button>
+            </div>
+        </div>
+
+        <div id="configSection" class="card hidden">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <h2 class="card-title">Configuration</h2>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="api">API Keys</div>
+                <div class="tab" data-tab="prompt">Content Style</div>
+                <div class="tab" data-tab="schedule">Schedule</div>
+            </div>
+            
+            <div class="tab-content active" id="apiTab">
+                <div class="form-group">
+                    <label for="twitterConsumerKey">Twitter Consumer Key</label>
+                    <input type="password" id="twitterConsumerKey" placeholder="Enter your Twitter API Consumer Key">
+                </div>
+                <div class="form-group">
+                    <label for="twitterConsumerSecret">Twitter Consumer Secret</label>
+                    <input type="password" id="twitterConsumerSecret" placeholder="Enter your Twitter API Consumer Secret">
+                </div>
+                <div class="form-group">
+                    <label for="twitterAccessToken">Twitter Access Token</label>
+                    <input type="password" id="twitterAccessToken" placeholder="Enter your Twitter Access Token">
+                </div>
+                <div class="form-group">
+                    <label for="twitterAccessSecret">Twitter Access Secret</label>
+                    <input type="password" id="twitterAccessSecret" placeholder="Enter your Twitter Access Token Secret">
+                </div>
+                <div class="form-group">
+                    <label for="openaiKey">OpenAI API Key (Optional)</label>
+                    <input type="password" id="openaiKey" placeholder="Enter your OpenAI API Key for AI-generated content">
+                </div>
+                <div class="form-group">
+                    <label for="geminiKey">Google Gemini API Key (Optional)</label>
+                    <input type="password" id="geminiKey" placeholder="Enter your Google Gemini API Key">
+                </div>
+            </div>
+            
+            <div class="tab-content" id="promptTab">
+                <div class="form-group">
+                    <label for="promptTemplate">Select Content Style</label>
+                    <select id="promptTemplate">
+                        <option value="questions">Engaging Questions</option>
+                        <option value="funny">Humorous Content</option>
+                        <option value="professional">Professional Insights</option>
+                        <option value="custom">Custom Prompt</option>
+                    </select>
+                </div>
+                
+                <div id="customPromptSection" class="hidden">
+                    <div class="form-group">
+                        <label for="customPrompt">Custom Prompt</label>
+                        <textarea id="customPrompt" placeholder="Define your custom prompt for content generation"></textarea>
+                    </div>
+                </div>
+                
+                <div class="preview" id="promptPreview">
+                    <!-- Prompt preview will be inserted here -->
+                </div>
+            </div>
+            
+            <div class="tab-content" id="scheduleTab">
+                <div class="form-group">
+                    <label for="postFrequency">Post Frequency</label>
+                    <select id="postFrequency">
+                        <option value="15">Every 15 minutes</option>
+                        <option value="30">Every 30 minutes</option>
+                        <option value="60">Every hour</option>
+                        <option value="120">Every 2 hours</option>
+                        <option value="360">Every 6 hours</option>
+                        <option value="720">Every 12 hours</option>
+                        <option value="1440">Once per day</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="postsPerBatch">Posts per Batch</label>
+                    <input type="number" id="postsPerBatch" value="1" min="1" max="10">
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="enableImages"> Enable AI-generated images (requires OpenAI key)
+                    </label>
+                </div>
+            </div>
+            
+            <button id="saveConfig">
+                <i class="fas fa-save"></i> Save Configuration
+            </button>
+            <div id="statusMessage" class="status hidden"></div>
+        </div>
+
+        <div id="dashboardSection" class="card hidden">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <h2 class="card-title">Automation Dashboard</h2>
+            </div>
+            
+            <p>Your Twitter automation is now running! Here's what's happening:</p>
+            
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">Minutes to Next Post</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">42</div>
+                    <div class="stat-label">Total Posts Scheduled</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">12.8K</div>
+                    <div class="stat-label">Total Impressions</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <button id="pauseAutomation" class="btn-secondary">
+                    <i class="fas fa-pause"></i> Pause Automation
+                </button>
+                <button id="viewLogs" class="btn-secondary">
+                    <i class="fas fa-file-alt"></i> View Logs
+                </button>
+                <button id="refreshStats" class="btn-success">
+                    <i class="fas fa-sync"></i> Refresh Stats
+                </button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Twitter Automation Platform &copy; 2023 | Powered by AI</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab + 'Tab').classList.add('active');
+            });
+        });
+
+        // Prompt template selection
+        document.getElementById('promptTemplate').addEventListener('change', function() {
+            const customSection = document.getElementById('customPromptSection');
+            const preview = document.getElementById('promptPreview');
+            
+            if (this.value === 'custom') {
+                customSection.classList.remove('hidden');
+                preview.textContent = document.getElementById('customPrompt').value || 'Your custom prompt will appear here';
+            } else {
+                customSection.classList.add('hidden');
+                // Show sample prompt based on selection
+                const prompts = {
+                    questions: `Generate engaging questions that spark conversation across various fields like technology, science, arts, and business.`,
+                    funny: `Create humorous and witty observations about daily life, technology, and pop culture.`,
+                    professional: `Share professional insights and thoughtful commentary about industry trends and developments.`
+                };
+                preview.textContent = prompts[this.value];
+            }
+        });
+
+        // Custom prompt editing
+        document.getElementById('customPrompt').addEventListener('input', function() {
+            if (document.getElementById('promptTemplate').value === 'custom') {
+                document.getElementById('promptPreview').textContent = this.value;
+            }
+        });
+
+        // GitHub login simulation
+        document.getElementById('githubLogin').addEventListener('click', function() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('configSection').classList.remove('hidden');
+        });
+
+        // Save configuration
+        document.getElementById('saveConfig').addEventListener('click', function() {
+            const status = document.getElementById('statusMessage');
+            status.classList.remove('hidden', 'success', 'error');
+            
+            // Validate required fields
+            if (!document.getElementById('twitterConsumerKey').value ||
+                !document.getElementById('twitterConsumerSecret').value ||
+                !document.getElementById('twitterAccessToken').value ||
+                !document.getElementById('twitterAccessSecret').value) {
+                status.textContent = 'Please fill in all required Twitter API fields';
+                status.classList.add('error');
+                return;
+            }
+            
+            // In a real implementation, this would save to a backend or GitHub secrets
+            status.textContent = 'Configuration saved successfully! Setting up automation...';
+            status.classList.add('success');
+            
+            // Simulate setup process
+            setTimeout(() => {
+                document.getElementById('configSection').classList.add('hidden');
+                document.getElementById('dashboardSection').classList.remove('hidden');
+            }, 2000);
+        });
+
+        // Simulate loading existing configuration if user has already set up
+        window.addEventListener('load', function() {
+            // Check if user might have a saved configuration
+            const hasConfig = localStorage.getItem('twitterAutomationConfig');
+            if (hasConfig) {
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('dashboardSection').classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
